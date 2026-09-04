@@ -150,6 +150,10 @@ class TopsisService
                 'dosis' => $alt->dosis,
                 'satuan' => $alt->satuan,
                 'keterangan' => $alt->keterangan,
+                'harga' => $alt->harga,
+                'ukuran_kemasan' => $alt->ukuran_kemasan,
+                'satuan_kemasan' => $alt->satuan_kemasan,
+                'tanggal_update_harga' => $alt->tanggal_update_harga,
                 'd_plus' => $dPlus,
                 'd_min' => $dMin,
                 'nilai' => $preferensi

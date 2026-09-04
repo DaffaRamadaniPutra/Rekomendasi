@@ -27,7 +27,21 @@ class Alternatif extends Model
         'produsen',              // Nama perusahaan produsen
         'dosis',                 // Dosis pemakaian
         'satuan',                // Satuan dosis (ml/L, g/L, dll.)
-        'keterangan'             // Catatan tambahan (opsional)
+        'keterangan',            // Catatan tambahan (opsional)
+        // Informasi Harga (nullable — diisi oleh admin)
+        'harga',                 // Harga produk dalam Rupiah (integer, tanpa desimal)
+        'ukuran_kemasan',        // Ukuran kemasan (misal: 100, 250)
+        'satuan_kemasan',        // Satuan kemasan (ml, L, g, kg)
+        'tanggal_update_harga',  // Tanggal terakhir harga diperbarui
+    ];
+
+    /**
+     * Konversi tipe kolom otomatis.
+     */
+    protected $casts = [
+        'harga'               => 'integer',
+        'ukuran_kemasan'      => 'float',
+        'tanggal_update_harga'=> 'date',
     ];
 
     // Accessor: kompatibilitas mundur untuk akses $alternatif->nama_alternatif
@@ -63,5 +77,53 @@ class Alternatif extends Model
             NilaiAlternatif::class,
             'alternatif_id'
         );
+    }
+
+    /**
+     * Relasi ke tabel pivot pestisida_opt
+     */
+    public function pestisidaOpt()
+    {
+        return $this->hasMany(
+            PestisidaOpt::class,
+            'alternatif_id'
+        );
+    }
+
+    /**
+     * Relasi many-to-many ke model Opt melalui tabel pivot pestisida_opt
+     */
+    public function opts()
+    {
+        return $this->belongsToMany(
+            Opt::class,
+            'pestisida_opt',
+            'alternatif_id',
+            'opt_id'
+        )->withPivot('id', 'keterangan')->withTimestamps();
+    }
+
+    /**
+     * Relasi ke tabel pivot pestisida_bahan_aktif
+     */
+    public function pestisidaBahanAktif()
+    {
+        return $this->hasMany(
+            PestisidaBahanAktif::class,
+            'alternatif_id'
+        );
+    }
+
+    /**
+     * Relasi many-to-many ke model BahanAktif melalui tabel pivot pestisida_bahan_aktif
+     */
+    public function bahanAktifs()
+    {
+        return $this->belongsToMany(
+            BahanAktif::class,
+            'pestisida_bahan_aktif',
+            'alternatif_id',
+            'bahan_aktif_id'
+        )->withPivot('id', 'konsentrasi')->withTimestamps();
     }
 }

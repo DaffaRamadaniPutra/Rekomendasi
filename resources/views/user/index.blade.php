@@ -58,7 +58,7 @@
                                     <a href="{{ route('user.edit', $user->id) }}" class="btn btn-warning btn-sm px-3">
                                         <i class="bi bi-pencil-square me-1"></i>Edit
                                     </a>
-                                    <form action="{{ route('user.destroy', $user->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus user ini?')">
+                                    <form action="{{ route('user.destroy', $user->id) }}" method="POST" class="d-inline form-delete" data-title="Hapus User?" data-confirm="Yakin ingin menghapus user {{ $user->name }}?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-sm px-3">

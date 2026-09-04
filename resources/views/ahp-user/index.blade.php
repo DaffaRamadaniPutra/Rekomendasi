@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'AHP User - Perbandingan Kriteria')
+@section('title', 'AHP User - Kuesioner Bobot Kepentingan')
 
 @section('content')
 
@@ -104,25 +104,44 @@
 
     <div class="row mb-4">
         <div class="col-md-12">
-            <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill fw-bold mb-3">Rekomendasi Subjektif</span>
-            <h3 class="fw-bold text-success-custom">Perbandingan Kriteria (AHP User)</h3>
+            <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill fw-bold mb-2">
+                <i class="bi bi-sliders me-1"></i>Rekomendasi Subjektif (AHP Petani Mandiri)
+            </span>
+            <h3 class="fw-bold text-success-custom">Kuesioner Perbandingan Kriteria Kepentingan</h3>
             <p class="text-muted">
-                Tentukan tingkat kepentingan antar kriteria sesuai kebutuhan dan prioritas Anda sebagai petani.
-                Setelah Anda submit, sistem akan menghitung bobot prioritas dan langsung menghasilkan rekomendasi TOPSIS.
+                Tentukan tingkat kepentingan antar kriteria sesuai kondisi lahan dan preferensi prioritas Anda. Sistem akan menghitung bobot prioritas AHP dan merangking pestisida dengan TOPSIS.
             </p>
+
+            @if(isset($selectedVarietas) && isset($selectedOpt))
+                <div class="p-3 bg-light rounded-4 border border-warning-subtle d-flex flex-wrap gap-4 align-items-center justify-content-between">
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.7rem;">Varietas Padi Terpilih</small>
+                        <strong class="text-dark"><i class="bi bi-flower1 text-success me-1"></i>{{ $selectedVarietas->nama_varietas }}</strong>
+                    </div>
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.7rem;">Sasaran OPT Terpilih</small>
+                        <strong class="text-dark"><i class="bi bi-bug-fill text-danger me-1"></i>{{ $selectedOpt->nama_opt }} ({{ $selectedOpt->jenis_opt }})</strong>
+                    </div>
+                    <div>
+                        <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                            <i class="bi bi-arrow-repeat me-1"></i>Ganti Pilihan
+                        </a>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 
     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show rounded-4" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-warning text-dark py-3">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-grid-3x3-gap me-2"></i>Form Perbandingan Kriteria</h6>
+    <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+        <div class="card-header bg-warning text-dark py-3 px-4" style="border-radius: 16px 16px 0 0;">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-grid-3x3-gap me-2"></i>Matriks Perbandingan Berpasangan (Kriteria vs Kriteria)</h6>
         </div>
         <div class="card-body p-4">
             <form action="{{ route('ahp.user.hitung') }}" method="POST">
@@ -133,9 +152,9 @@
                         <thead class="table-light text-center">
                             <tr>
                                 <th width="5%">No</th>
-                                <th width="20%" class="text-end">Kriteria 1</th>
-                                <th width="55%">Tingkat Kepentingan (Saaty)</th>
-                                <th width="20%" class="text-start">Kriteria 2</th>
+                                <th width="22%" class="text-end">Kriteria 1</th>
+                                <th width="51%">Skala Perbandingan Kepentingan (Saaty 1-9)</th>
+                                <th width="22%" class="text-start">Kriteria 2</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -147,7 +166,7 @@
                                             <td class="text-center fw-bold text-muted">{{ $no++ }}</td>
                                             <td class="text-end fw-bold text-success-custom">
                                                 <span class="d-block">{{ $k1->nama_kriteria }}</span>
-                                                <small class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded">{{ $k1->kode_kriteria }}</small>
+                                                <small class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded">{{ $k1->kode_kriteria }} ({{ $k1->atribut }})</small>
                                             </td>
                                             <td>
                                                 <div class="d-flex flex-column align-items-center">
@@ -155,7 +174,7 @@
                                                         {{-- Sisi Kiri: K1 > K2 (Nilai 9 s/d 1) --}}
                                                         <div class="ahp-radio-item left-item">
                                                             <input type="radio" id="radio_{{ $k1->id }}_{{ $k2->id }}_L9" name="nilai[{{ $k1->id }}][{{ $k2->id }}]" value="9.0" class="ahp-radio-input" required>
-                                                            <label for="radio_{{ $k1->id }}_{{ $k2->id }}_L9" class="ahp-radio-label" title="K1 Mutlak Lebih Penting dari K2">9</label>
+                                                            <label for="radio_{{ $k1->id }}_{{ $k2->id }}_L9" class="ahp-radio-label" title="{{ $k1->nama_kriteria }} Mutlak Lebih Penting dari {{ $k2->nama_kriteria }}">9</label>
                                                         </div>
                                                         <div class="ahp-radio-item left-item">
                                                             <input type="radio" id="radio_{{ $k1->id }}_{{ $k2->id }}_L8" name="nilai[{{ $k1->id }}][{{ $k2->id }}]" value="8.0" class="ahp-radio-input" required>
@@ -192,7 +211,7 @@
 
                                                         {{-- Tengah: Neutral (Nilai 0 -> 1.0) --}}
                                                         <div class="ahp-radio-item center-item">
-                                                            <input type="radio" id="radio_{{ $k1->id }}_{{ $k2->id }}_C0" name="nilai[{{ $k1->id }}][{{ $k2->id }}]" value="1.0" class="ahp-radio-input" required>
+                                                            <input type="radio" id="radio_{{ $k1->id }}_{{ $k2->id }}_C0" name="nilai[{{ $k1->id }}][{{ $k2->id }}]" value="1.0" class="ahp-radio-input" required checked>
                                                             <label for="radio_{{ $k1->id }}_{{ $k2->id }}_C0" class="ahp-radio-label" title="Kedua Kriteria Sama Penting">0</label>
                                                         </div>
 
@@ -231,20 +250,20 @@
                                                         </div>
                                                         <div class="ahp-radio-item right-item">
                                                             <input type="radio" id="radio_{{ $k1->id }}_{{ $k2->id }}_R9" name="nilai[{{ $k1->id }}][{{ $k2->id }}]" value="0.11111111111111" class="ahp-radio-input" required>
-                                                            <label for="radio_{{ $k1->id }}_{{ $k2->id }}_R9" class="ahp-radio-label" title="K2 Mutlak Lebih Penting dari K1">9</label>
+                                                            <label for="radio_{{ $k1->id }}_{{ $k2->id }}_R9" class="ahp-radio-label" title="{{ $k2->nama_kriteria }} Mutlak Lebih Penting dari {{ $k1->nama_kriteria }}">9</label>
                                                         </div>
                                                     </div>
                                                     
                                                     <div class="d-flex justify-content-between w-100 mt-1 px-1 text-muted small" style="max-width: 630px; font-size: 0.75rem;">
-                                                        <span>← Lebih Penting ({{ $k1->kode_kriteria }})</span>
-                                                        <span class="text-center text-secondary">Sama Penting</span>
-                                                        <span class="text-end">Lebih Penting ({{ $k2->kode_kriteria }}) →</span>
+                                                        <span>&larr; Lebih Penting ({{ $k1->kode_kriteria }})</span>
+                                                        <span class="text-center text-secondary">Sama Penting (0)</span>
+                                                        <span class="text-end">Lebih Penting ({{ $k2->kode_kriteria }}) &rarr;</span>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td class="text-start fw-bold text-secondary">
                                                 <span class="d-block">{{ $k2->nama_kriteria }}</span>
-                                                <small class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 rounded">{{ $k2->kode_kriteria }}</small>
+                                                <small class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 rounded">{{ $k2->kode_kriteria }} ({{ $k2->atribut }})</small>
                                             </td>
                                         </tr>
                                     @endif
@@ -254,12 +273,12 @@
                     </table>
                 </div>
 
-                <div class="text-end mt-3">
-                    <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary px-4 py-2 me-2">
-                        <i class="bi bi-arrow-left me-1"></i> Kembali
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary px-4 py-2">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali ke Dashboard
                     </a>
-                    <button type="submit" class="btn btn-warning px-4 py-2 fw-bold shadow-sm">
-                        <i class="bi bi-calculator me-1"></i> Proses Rekomendasi Subjektif
+                    <button type="submit" class="btn btn-warning px-5 py-3 fw-bold shadow-sm fs-6">
+                        <i class="bi bi-calculator-fill me-1"></i> Hitung Bobot & Lihat Rekomendasi TOPSIS
                     </button>
                 </div>
             </form>
@@ -267,27 +286,26 @@
     </div>
 
     {{-- Keterangan Skala Saaty --}}
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-dark text-white py-3">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i>Referensi Skala Perbandingan Saaty (AHP)</h6>
+    <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+        <div class="card-header bg-dark text-white py-3 px-4" style="border-radius: 16px 16px 0 0;">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i>Panduan Skala Perbandingan Saaty (AHP 1-9)</h6>
         </div>
-        <div class="card-body">
+        <div class="card-body p-4">
             <div class="table-responsive">
                 <table class="table table-bordered mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th width="15%">Nilai</th>
-                            <th>Keterangan Kepentingan</th>
+                            <th width="12%">Nilai</th>
+                            <th>Definisi Kepentingan</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td class="fw-bold">1</td><td>Kedua elemen sama pentingnya.</td></tr>
-                        <tr><td class="fw-bold">3</td><td>Elemen yang satu sedikit lebih penting daripada elemen yang lain.</td></tr>
-                        <tr><td class="fw-bold">5</td><td>Elemen yang satu lebih penting daripada elemen yang lain.</td></tr>
-                        <tr><td class="fw-bold">7</td><td>Satu elemen jelas lebih mutlak penting daripada elemen lainnya.</td></tr>
-                        <tr><td class="fw-bold">9</td><td>Satu elemen mutlak lebih penting daripada elemen lainnya.</td></tr>
-                        <tr><td class="fw-bold">2, 4, 6, 8</td><td>Nilai-nilai di antara dua pertimbangan yang berdekatan (nilai tengah).</td></tr>
-                        <tr><td class="fw-bold">Kebalikan (1/x)</td><td>Jika aktivitas i mendapat satu angka dibanding aktivitas j, maka j memiliki nilai kebalikannya dibanding i.</td></tr>
+                        <tr><td class="fw-bold text-center">1</td><td>Kedua kriteria <strong>sama pentingnya</strong> (Equal Importance).</td></tr>
+                        <tr><td class="fw-bold text-center">3</td><td>Satu kriteria <strong>sedikit lebih penting</strong> dibanding kriteria lainnya (Moderate Importance).</td></tr>
+                        <tr><td class="fw-bold text-center">5</td><td>Satu kriteria <strong>lebih penting</strong> dibanding kriteria lainnya (Strong Importance).</td></tr>
+                        <tr><td class="fw-bold text-center">7</td><td>Satu kriteria <strong>sangat penting</strong> dibanding kriteria lainnya (Very Strong Importance).</td></tr>
+                        <tr><td class="fw-bold text-center">9</td><td>Satu kriteria <strong>mutlak lebih penting</strong> (Extreme Importance).</td></tr>
+                        <tr><td class="fw-bold text-center">2, 4, 6, 8</td><td>Nilai-nilai pertimbangan di antara dua penilaian yang berdekatan.</td></tr>
                     </tbody>
                 </table>
             </div>

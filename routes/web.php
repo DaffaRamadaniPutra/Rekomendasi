@@ -15,17 +15,26 @@ use App\Http\Controllers\RekomendasiObjektifController;
 use App\Http\Controllers\RekomendasiSubjektifController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\VarietasPadiController;
+use App\Http\Controllers\OptController;
+use App\Http\Controllers\VarietasOptController;
+use App\Http\Controllers\BahanAktifController;
+use App\Http\Controllers\PestisidaOptController;
+use App\Http\Controllers\AiAssistantController;
 
 /*
 |--------------------------------------------------------------------------
-| rute Publik / Halaman Utama Petani (Frontend User)
+| Rute Publik / Halaman Utama Petani (Frontend User)
 |--------------------------------------------------------------------------
 | Rute-rute ini dapat diakses secara publik tanpa perlu login.
-| Digunakan oleh petani untuk melihat dashboard, filter hama padi, dan halaman informasi.
+| Digunakan oleh petani untuk melihat dashboard, filter varietas & hama padi, dan halaman informasi.
 */
 
 Route::get('/', [DashboardController::class, 'index'])
     ->name('dashboard');
+
+Route::get('/api/opt-by-varietas/{varietasId}', [DashboardController::class, 'getOptByVarietas'])
+    ->name('api.opt-by-varietas');
 
 Route::get('/reset-filter', [DashboardController::class, 'resetFilter'])
     ->name('reset-filter');
@@ -35,6 +44,23 @@ Route::get('/informasi', [DashboardController::class, 'informasi'])
 
 Route::get('/tentang', [DashboardController::class, 'tentang'])
     ->name('tentang');
+
+/*
+|--------------------------------------------------------------------------
+| Rute AI Assistant / Chatbot Rekomendasi Pestisida
+|--------------------------------------------------------------------------
+| Antarmuka percakapan natural untuk petani yang terhubung langsung
+| ke Database Master dan Algoritma SPK AHP-TOPSIS.
+*/
+
+Route::get('/ai-assistant', [AiAssistantController::class, 'index'])
+    ->name('ai.assistant');
+
+Route::post('/ai-assistant/chat', [AiAssistantController::class, 'chat'])
+    ->name('ai.assistant.chat');
+
+Route::post('/ai-assistant/reset', [AiAssistantController::class, 'reset'])
+    ->name('ai.assistant.reset');
 
 /*
 |--------------------------------------------------------------------------
@@ -60,11 +86,11 @@ Route::post('/ahp-user', [AhpUserController::class, 'hitung'])
 Route::get('/rekomendasi-subjektif', [RekomendasiSubjektifController::class, 'index'])
     ->name('rekomendasi.subjektif');
 
-Route::post('/rekomendasi-subjektif', [RekomendasiSubjektifController::class, 'proses'])
-    ->name('rekomendasi.subjektif.proses');
-
-Route::get('/rekomendasi-subjektif/hasil', [RekomendasiSubjektifController::class, 'hasil'])
+Route::get('/rekomendasi-subjektif/hasil', [RekomendasiSubjektifController::class, 'index'])
     ->name('rekomendasi.subjektif.hasil');
+
+Route::get('/rekomendasi-subjektif/unduh-pdf', [RekomendasiSubjektifController::class, 'downloadPdf'])
+    ->name('rekomendasi.subjektif.pdf');
 
 /*
 |--------------------------------------------------------------------------
@@ -75,6 +101,9 @@ Route::get('/rekomendasi-subjektif/hasil', [RekomendasiSubjektifController::clas
 
 Route::get('/rekomendasi-objektif', [RekomendasiObjektifController::class, 'index'])
     ->name('rekomendasi.objektif');
+
+Route::get('/rekomendasi-objektif/unduh-pdf', [RekomendasiObjektifController::class, 'downloadPdf'])
+    ->name('rekomendasi.objektif.pdf');
 
 /*
 |--------------------------------------------------------------------------
@@ -121,12 +150,22 @@ Route::middleware(['auth', 'admin'])->group(function () {
     |--------------------------------------------------------------------------
     | Manajemen Data Master (CRUD)
     |--------------------------------------------------------------------------
-    | Menggunakan Resource Controller untuk kriteria, alternatif pestisida, dan user admin.
+    | Kriteria, Varietas Padi, OPT, Bahan Aktif, Alternatif Pestisida, dan Relasi Pivot.
     */
 
     Route::resource('kriteria', KriteriaController::class);
 
+    Route::resource('varietas', VarietasPadiController::class);
+
+    Route::resource('opt', OptController::class);
+
+    Route::resource('varietas-opt', VarietasOptController::class);
+
+    Route::resource('bahan-aktif', BahanAktifController::class);
+
     Route::resource('alternatif', AlternatifController::class);
+
+    Route::resource('pestisida-opt', PestisidaOptController::class);
 
     Route::resource('user', UserController::class);
 

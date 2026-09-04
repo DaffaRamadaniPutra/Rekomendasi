@@ -5,86 +5,82 @@ namespace App\Http\Controllers;
 use App\Models\Alternatif;
 use App\Models\Kriteria;
 use App\Models\BobotKriteria;
-use App\Models\NilaiAlternatif;
+use App\Models\VarietasPadi;
+use App\Models\Opt;
+use App\Services\RecommendationService;
 use App\Services\TopsisService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * Controller untuk mengelola rekomendasi objektif (menggunakan bobot pakar/admin)
- * bagi Petani (view ringkas) dan Admin (view detail langkah TOPSIS).
+ * bagi Petani (view ringkas informatif) dan Admin (view detail matriks TOPSIS).
  */
 class RekomendasiObjektifController extends Controller
 {
+    protected RecommendationService $recommendationService;
     protected TopsisService $topsisService;
 
-    public function __construct(TopsisService $topsisService)
+    public function __construct(RecommendationService $recommendationService, TopsisService $topsisService)
     {
+        $this->recommendationService = $recommendationService;
         $this->topsisService = $topsisService;
     }
 
     /**
      * Halaman Utama Rekomendasi Objektif (Petani)
-     * Menampilkan hasil perangkingan pestisida secara sederhana tanpa rumus detail.
+     * Menampilkan hasil perangkingan pestisida terbaik berdasarkan varietas dan OPT yang dipilih.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $selectedSasaran = session('selected_sasaran');
+        $varietasId = $request->input('varietas_id', session('selected_varietas_id'));
+        $optId = $request->input('opt_id', session('selected_opt_id'));
+        $budgetMax = $request->has('budget_max') ? ($request->input('budget_max') ? (int) $request->input('budget_max') : null) : session('selected_budget_max');
+        $budgetMin = $request->has('budget_min') ? ($request->input('budget_min') ? (int) $request->input('budget_min') : null) : session('selected_budget_min');
 
-        // Proteksi: Petani wajib memfilter hama terlebih dahulu
-        if (!$selectedSasaran) {
+        // Proteksi: Petani wajib memilih varietas dan OPT terlebih dahulu
+        if (!$varietasId || !$optId) {
             return redirect()
                 ->route('dashboard')
-                ->with('error', 'Silakan pilih sasaran hama atau penyakit terlebih dahulu.');
+                ->with('error', 'Silakan pilih varietas padi dan sasaran hama/penyakit (OPT) terlebih dahulu.');
         }
 
-        // Filter pestisida berdasarkan kecocokan hama/penyakit yang dipilih
-        $alternatif = Alternatif::where('sasaran_hama_penyakit', 'LIKE', '%' . $selectedSasaran . '%')
-            ->orderByRaw('LENGTH(kode_alternatif) ASC, kode_alternatif ASC')
-            ->get();
-        $kriteria = Kriteria::all();
+        session([
+            'selected_varietas_id' => $varietasId,
+            'selected_opt_id' => $optId
+        ]);
 
-        if ($alternatif->isEmpty()) {
-            $ranking = [];
-            return view(
-                'rekomendasi-objektif.index',
-                compact('ranking', 'selectedSasaran')
-            )->with('warning', 'Tidak ada alternatif pestisida yang sesuai dengan sasaran hama/penyakit terpilih.');
+        if ($budgetMax !== null) {
+            session(['selected_budget_max' => $budgetMax]);
+        }
+        if ($budgetMin !== null) {
+            session(['selected_budget_min' => $budgetMin]);
         }
 
-        // 1. Mengambil bobot kriteria objektif (hasil perbandingan AHP admin)
-        $bobotKriterias = BobotKriteria::pluck('bobot', 'kriteria_id')->toArray();
-
-        // Validasi: pastikan admin sudah menentukan bobot kriteria
-        if (count($bobotKriterias) < $kriteria->count()) {
-            return redirect()
-                ->route('dashboard')
-                ->with('error', 'Bobot kriteria admin belum ditentukan. Silakan hubungi administrator.');
-        }
-
-        // 2. Membangun matriks keputusan dari nilai performa alternatif
-        $matrixInput = [];
-        foreach ($alternatif as $alt) {
-            foreach ($kriteria as $krit) {
-                $val = NilaiAlternatif::where('alternatif_id', $alt->id)
-                    ->where('kriteria_id', $krit->id)
-                    ->value('nilai');
-                $matrixInput[$alt->id][$krit->id] = $val !== null ? (float) $val : 0.0;
-            }
-        }
-
-        // 3. Jalankan kalkulasi perangkingan TOPSIS
-        $topsisResult = $this->topsisService->hitung(
-            $alternatif,
-            $kriteria,
-            $matrixInput,
-            $bobotKriterias
+        $result = $this->recommendationService->getObjectiveRecommendationWithBudget(
+            (int) $varietasId,
+            (int) $optId,
+            $budgetMin,
+            $budgetMax
         );
 
-        $ranking = $topsisResult['rankings'];
+        if ($result['status'] === 'error') {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', $result['message']);
+        }
+
+        $ranking = $result['rankings'] ?? [];
+        $varietas = $result['varietas'] ?? null;
+        $opt = $result['opt'] ?? null;
+        $kriterias = $result['kriterias'] ?? Kriteria::all();
+        $totalTanpaFilter = $result['total_tanpa_filter'] ?? count($ranking);
+        $warning = in_array($result['status'], ['empty', 'no_budget_match']) ? $result['message'] : null;
 
         return view(
             'rekomendasi-objektif.index',
-            compact('ranking', 'selectedSasaran')
+            compact('ranking', 'varietas', 'opt', 'kriterias', 'budgetMin', 'budgetMax', 'totalTanpaFilter', 'warning')
         );
     }
 
@@ -94,20 +90,15 @@ class RekomendasiObjektifController extends Controller
      */
     public function admin(Request $request)
     {
-        // 1. Ambil daftar sasaran hama unik dari database untuk pilihan dropdown filter
-        $sasarans = Alternatif::pluck('sasaran_hama_penyakit')
-            ->flatMap(function ($item) {
-                return array_map('trim', explode(',', $item));
-            })
-            ->filter()
-            ->unique()
-            ->values()
-            ->toArray();
+        $varietasPadis = VarietasPadi::orderBy('nama_varietas', 'asc')->get();
+        $opts = Opt::orderBy('jenis_opt', 'asc')->orderBy('nama_opt', 'asc')->get();
 
-        $selectedSasaran = $request->input('sasaran');
+        $selectedVarietasId = $request->input('varietas_id');
+        $selectedOptId = $request->input('opt_id');
+
         $ranking = [];
         $alternatif = collect();
-        $kriteria = Kriteria::all();
+        $kriteria = Kriteria::orderBy('kode_kriteria', 'asc')->get();
         $matrixX = [];
         $matrixR = [];
         $matrixV = [];
@@ -115,40 +106,29 @@ class RekomendasiObjektifController extends Controller
         $idealNegative = [];
         $distances = [];
         $bobotKriterias = BobotKriteria::pluck('bobot', 'kriteria_id')->toArray();
+        $selectedVarietas = null;
+        $selectedOpt = null;
 
-        // 2. Jika sasaran hama dipilih, jalankan kalkulasi TOPSIS detail
-        if ($selectedSasaran) {
-            $alternatif = Alternatif::where('sasaran_hama_penyakit', 'LIKE', '%' . $selectedSasaran . '%')
-                ->orderByRaw('LENGTH(kode_alternatif) ASC, kode_alternatif ASC')
-                ->get();
+        if ($selectedOptId) {
+            $selectedOpt = Opt::find($selectedOptId);
+            if ($selectedVarietasId) {
+                $selectedVarietas = VarietasPadi::find($selectedVarietasId);
+            }
 
-            if (!$alternatif->isEmpty() && count($bobotKriterias) >= $kriteria->count()) {
-                $matrixInput = [];
-                foreach ($alternatif as $alt) {
-                    foreach ($kriteria as $krit) {
-                        $val = NilaiAlternatif::where('alternatif_id', $alt->id)
-                            ->where('kriteria_id', $krit->id)
-                            ->value('nilai');
-                        $matrixInput[$alt->id][$krit->id] = $val !== null ? (float) $val : 0.0;
-                    }
-                }
+            $result = $this->recommendationService->getObjectiveRecommendation(
+                (int) ($selectedVarietasId ?: 1),
+                (int) $selectedOptId
+            );
 
-                // Kalkulasi TOPSIS detail
-                $topsisResult = $this->topsisService->hitung(
-                    $alternatif,
-                    $kriteria,
-                    $matrixInput,
-                    $bobotKriterias
-                );
-
-                // Tarik seluruh data matriks langkah TOPSIS
-                $ranking = $topsisResult['rankings'];
-                $matrixX = $topsisResult['matrix_x'];
-                $matrixR = $topsisResult['matrix_r'];
-                $matrixV = $topsisResult['matrix_v'];
-                $idealPositive = $topsisResult['ideal_positive'];
-                $idealNegative = $topsisResult['ideal_negative'];
-                $distances = $topsisResult['distances'];
+            if ($result['status'] === 'success') {
+                $ranking = $result['rankings'];
+                $alternatif = $result['alternatifs'];
+                $matrixX = $result['matrix_x'];
+                $matrixR = $result['matrix_r'];
+                $matrixV = $result['matrix_v'];
+                $idealPositive = $result['ideal_positive'];
+                $idealNegative = $result['ideal_negative'];
+                $distances = $result['distances'];
             }
         }
 
@@ -156,8 +136,12 @@ class RekomendasiObjektifController extends Controller
             'rekomendasi-objektif.admin',
             compact(
                 'ranking',
-                'sasarans',
-                'selectedSasaran',
+                'varietasPadis',
+                'opts',
+                'selectedVarietasId',
+                'selectedOptId',
+                'selectedVarietas',
+                'selectedOpt',
                 'alternatif',
                 'kriteria',
                 'matrixX',
@@ -169,5 +153,60 @@ class RekomendasiObjektifController extends Controller
                 'bobotKriterias'
             )
         );
+    }
+
+    /**
+     * Mengunduh laporan hasil rekomendasi objektif dalam format PDF.
+     * Dapat diakses tanpa login — parameter varietas_id, opt_id, dan budget dikirim via query string atau session.
+     */
+    public function downloadPdf(Request $request)
+    {
+        $varietasId = $request->input('varietas_id', session('selected_varietas_id'));
+        $optId      = $request->input('opt_id', session('selected_opt_id'));
+        $budgetMax  = $request->has('budget_max') ? ($request->input('budget_max') ? (int) $request->input('budget_max') : null) : session('selected_budget_max');
+        $budgetMin  = $request->has('budget_min') ? ($request->input('budget_min') ? (int) $request->input('budget_min') : null) : session('selected_budget_min');
+
+        if (!$varietasId || !$optId) {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'Silakan pilih varietas padi dan sasaran hama/penyakit (OPT) terlebih dahulu.');
+        }
+
+        $result = $this->recommendationService->getObjectiveRecommendationWithBudget(
+            (int) $varietasId,
+            (int) $optId,
+            $budgetMin,
+            $budgetMax
+        );
+
+        if ($result['status'] === 'error') {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', $result['message']);
+        }
+
+        $ranking          = $result['rankings'] ?? [];
+        $selectedVarietas = $result['varietas'] ?? null;
+        $selectedOpt      = $result['opt'] ?? null;
+
+        if (empty($ranking)) {
+            return redirect()
+                ->route('rekomendasi.objektif', ['varietas_id' => $varietasId, 'opt_id' => $optId])
+                ->with('error', 'Tidak ada data untuk dicetak. Pastikan sudah ada hasil rekomendasi.');
+        }
+
+        $pdf = Pdf::loadView('laporan.pdf', [
+            'ranking'          => $ranking,
+            'selectedVarietas' => $selectedVarietas,
+            'selectedOpt'      => $selectedOpt,
+            'budgetMin'        => $budgetMin,
+            'budgetMax'        => $budgetMax,
+            'date'             => date('d-m-Y H:i'),
+        ])->setPaper('a4', 'landscape');
+
+        $optSlug  = Str::slug($selectedOpt->nama_opt ?? 'opt');
+        $filename = 'laporan-objektif-' . $optSlug . '-' . date('Ymd') . '.pdf';
+
+        return $pdf->download($filename);
     }
 }

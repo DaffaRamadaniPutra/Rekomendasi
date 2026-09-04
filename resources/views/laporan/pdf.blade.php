@@ -103,28 +103,41 @@
 
     <table class="meta-table">
         <tr>
-            <td width="20%"><strong>Sasaran Hama/Penyakit:</strong></td>
-            <td width="30%">{{ $selectedSasaran }}</td>
+            <td width="20%"><strong>Varietas Padi:</strong></td>
+            <td width="30%">{{ $selectedVarietas->nama_varietas ?? 'Semua Varietas' }}</td>
             <td width="20%"><strong>Tanggal Cetak:</strong></td>
             <td width="30%">{{ $date }}</td>
         </tr>
         <tr>
+            <td><strong>Sasaran OPT:</strong></td>
+            <td>{{ $selectedOpt->nama_opt ?? '-' }} ({{ $selectedOpt->jenis_opt ?? '-' }})</td>
             <td><strong>Metode Analisis:</strong></td>
-            <td>AHP - TOPSIS</td>
+            <td>AHP - TOPSIS (Objektif)</td>
+        </tr>
+        <tr>
             <td><strong>Penerima Laporan:</strong></td>
             <td>Kelompok Tani / Petani Padi</td>
+            @if(!empty($budgetMax))
+                <td><strong>Batas Anggaran:</strong></td>
+                <td>Maks. Rp{{ number_format($budgetMax, 0, ',', '.') }}</td>
+            @else
+                <td></td>
+                <td></td>
+            @endif
         </tr>
     </table>
 
     <table class="data-table">
         <thead>
             <tr>
-                <th width="10%">Ranking</th>
-                <th width="15%">Kode</th>
+                <th width="7%">Ranking</th>
+                <th width="8%">Kode</th>
                 <th style="text-align: left;">Nama Pestisida</th>
+                <th>Bahan Aktif</th>
                 <th>Produsen</th>
                 <th>Dosis</th>
-                <th width="20%">Nilai Preferensi</th>
+                <th width="14%">Harga & Kemasan</th>
+                <th width="14%">Nilai Preferensi</th>
             </tr>
         </thead>
         <tbody>
@@ -133,8 +146,19 @@
                     <td>{{ $index + 1 }}</td>
                     <td>{{ $item['kode'] }}</td>
                     <td style="text-align: left;">{{ $item['nama'] }}</td>
+                    <td style="font-size: 10px;">{{ $item['bahan_aktif'] ?? '-' }}</td>
                     <td>{{ $item['produsen'] ?? 'N/A' }}</td>
                     <td>{{ $item['dosis'] ?? 'N/A' }} {{ $item['satuan'] ?? '' }}</td>
+                    <td style="font-size: 10px;">
+                        @if(!empty($item['harga']))
+                            <strong>Rp{{ number_format($item['harga'], 0, ',', '.') }}</strong>
+                            @if(!empty($item['ukuran_kemasan']) && !empty($item['satuan_kemasan']))
+                                <br>{{ $item['ukuran_kemasan'] }} {{ $item['satuan_kemasan'] }}
+                            @endif
+                        @else
+                            -
+                        @endif
+                    </td>
                     <td>{{ number_format($item['nilai'], 4) }}</td>
                 </tr>
             @endforeach
@@ -144,7 +168,7 @@
     @if(count($ranking) > 0)
         <div class="recommendation-box">
             <h4>Rekomendasi Utama:</h4>
-            <p>Berdasarkan perhitungan SPK dengan metode AHP-TOPSIS, alternatif pestisida terbaik untuk sasaran hama/penyakit <strong>{{ $selectedSasaran }}</strong> adalah <strong>{{ $ranking[0]['nama'] }}</strong> ({{ $ranking[0]['kode'] }}) dengan nilai preferensi tertinggi sebesar <strong>{{ number_format($ranking[0]['nilai'], 4) }}</strong>.</p>
+            <p>Berdasarkan perhitungan SPK dengan metode AHP-TOPSIS, alternatif pestisida terbaik untuk varietas <strong>{{ $selectedVarietas->nama_varietas ?? 'Padi' }}</strong> dengan sasaran <strong>{{ $selectedOpt->nama_opt ?? 'OPT' }}</strong> adalah <strong>{{ $ranking[0]['nama'] }}</strong> ({{ $ranking[0]['kode'] }}) dengan nilai preferensi tertinggi sebesar <strong>{{ number_format($ranking[0]['nilai'], 4) }}</strong>.</p>
         </div>
     @endif
 

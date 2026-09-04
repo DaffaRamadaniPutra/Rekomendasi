@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'ai' => [
+        'provider' => env('AI_PROVIDER', 'gemini'), // 'gemini', 'openai', atau 'local'
+        'api_key' => env('AI_API_KEY', env('GEMINI_API_KEY', env('OPENAI_API_KEY'))),
+        'gemini_model' => env('GEMINI_MODEL', 'gemini-1.5-flash'),
+        'openai_model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
+        'timeout' => env('AI_TIMEOUT', 15),
+    ],
+
 ];

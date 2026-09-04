@@ -9,117 +9,150 @@
     <div class="row mb-4">
         <div class="col-md-12">
             <h3 class="fw-bold" style="color: var(--admin-accent-green, #2e7d32);">Dashboard Panel Admin</h3>
-            <p class="text-muted">Selamat datang kembali! Berikut adalah ringkasan status data pendukung keputusan pemilihan pestisida padi.</p>
+            <p class="text-muted">Selamat datang di Panel Administrasi SPK Rekomendasi Pemilihan Pestisida Padi.</p>
         </div>
     </div>
 
     {{-- Statistik Cards --}}
     <div class="row g-3">
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #1b5e20, #2e7d32);">
-                <div class="card-body p-4 text-center">
-                    <h6 class="text-white-50 uppercase fw-bold mb-2">Total Kriteria</h6>
-                    <h1 class="fw-extrabold mb-0" style="font-weight: 800; font-size: 3rem;">{{ $totalKriteria }}</h1>
-                    <i class="bi bi-list-check position-absolute bottom-0 end-0 opacity-10 m-3" style="font-size: 4rem; line-height: 1;"></i>
+        {{-- Varietas Padi --}}
+        <div class="col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm text-white h-100" style="background: linear-gradient(135deg, #059669, #10b981); border-radius: 16px;">
+                <div class="card-body p-3 text-center d-flex flex-column justify-content-center">
+                    <small class="text-white-50 text-uppercase fw-bold d-block mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Varietas Padi</small>
+                    <h2 class="fw-extrabold m-0" style="font-weight: 800;">{{ $totalVarietas }}</h2>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #2e7d32, #4caf50);">
-                <div class="card-body p-4 text-center">
-                    <h6 class="text-white-50 uppercase fw-bold mb-2">Alternatif Pestisida</h6>
-                    <h1 class="fw-extrabold mb-0" style="font-weight: 800; font-size: 3rem;">{{ $totalAlternatif }}</h1>
-                    <i class="bi bi-shield-fill-check position-absolute bottom-0 end-0 opacity-10 m-3" style="font-size: 4rem; line-height: 1;"></i>
+        {{-- Hama & Penyakit (OPT) --}}
+        <div class="col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm text-white h-100" style="background: linear-gradient(135deg, #b91c1c, #ef4444); border-radius: 16px;">
+                <div class="card-body p-3 text-center d-flex flex-column justify-content-center">
+                    <small class="text-white-50 text-uppercase fw-bold d-block mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Hama & Penyakit</small>
+                    <h2 class="fw-extrabold m-0" style="font-weight: 800;">{{ $totalOpt }}</h2>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #e65100, #ff9800);">
-                <div class="card-body p-4 text-center">
-                    <h6 class="text-white-50 uppercase fw-bold mb-2">Nilai Keputusan</h6>
-                    <h1 class="fw-extrabold mb-0" style="font-weight: 800; font-size: 3rem;">{{ $totalNilai }}</h1>
-                    <i class="bi bi-grid-3x3-gap position-absolute bottom-0 end-0 opacity-10 m-3" style="font-size: 4rem; line-height: 1;"></i>
+        {{-- Bahan Aktif --}}
+        <div class="col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm text-white h-100" style="background: linear-gradient(135deg, #0284c7, #38bdf8); border-radius: 16px;">
+                <div class="card-body p-3 text-center d-flex flex-column justify-content-center">
+                    <small class="text-white-50 text-uppercase fw-bold d-block mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Bahan Aktif</small>
+                    <h2 class="fw-extrabold m-0" style="font-weight: 800;">{{ $totalBahanAktif }}</h2>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #1a237e, #3f51b5);">
-                <div class="card-body p-4 text-center">
-                    <h6 class="text-white-50 uppercase fw-bold mb-2">Pengguna Terdaftar</h6>
-                    <h1 class="fw-extrabold mb-0" style="font-weight: 800; font-size: 3rem;">{{ $totalUser }}</h1>
-                    <i class="bi bi-people-fill position-absolute bottom-0 end-0 opacity-10 m-3" style="font-size: 4rem; line-height: 1;"></i>
+        {{-- Alternatif Pestisida --}}
+        <div class="col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm text-white h-100" style="background: linear-gradient(135deg, #166534, #22c55e); border-radius: 16px;">
+                <div class="card-body p-3 text-center d-flex flex-column justify-content-center">
+                    <small class="text-white-50 text-uppercase fw-bold d-block mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Pestisida</small>
+                    <h2 class="fw-extrabold m-0" style="font-weight: 800;">{{ $totalAlternatif }}</h2>
+                </div>
+            </div>
+        </div>
+
+        {{-- Total Kriteria --}}
+        <div class="col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm text-white h-100" style="background: linear-gradient(135deg, #ea580c, #f97316); border-radius: 16px;">
+                <div class="card-body p-3 text-center d-flex flex-column justify-content-center">
+                    <small class="text-white-50 text-uppercase fw-bold d-block mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Kriteria SPK</small>
+                    <h2 class="fw-extrabold m-0" style="font-weight: 800;">{{ $totalKriteria }}</h2>
+                </div>
+            </div>
+        </div>
+
+        {{-- Nilai Keputusan --}}
+        <div class="col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm text-white h-100" style="background: linear-gradient(135deg, #4338ca, #6366f1); border-radius: 16px;">
+                <div class="card-body p-3 text-center d-flex flex-column justify-content-center">
+                    <small class="text-white-50 text-uppercase fw-bold d-block mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Nilai Matriks</small>
+                    <h2 class="fw-extrabold m-0" style="font-weight: 800;">{{ $totalNilai }}</h2>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- Menu Cepat --}}
-    <div class="card border-0 shadow-sm mt-4">
-        <div class="card-header bg-success text-white py-3">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-lightning-charge-fill me-2"></i>Akses Navigasi Cepat</h6>
+    {{-- Akses Cepat Navigasi --}}
+    <div class="card border-0 shadow-sm mt-4" style="border-radius: 16px;">
+        <div class="card-header bg-success text-white py-3 px-4" style="border-radius: 16px 16px 0 0;">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-lightning-charge-fill me-2"></i>Akses Manajemen Cepat Data Master</h6>
         </div>
         <div class="card-body p-4">
             <div class="row g-3">
                 <div class="col-md-3">
-                    <a href="{{ route('kriteria.index') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-sm d-flex flex-column align-items-center gap-2">
-                        <i class="bi bi-list-check fs-3"></i>
-                        <span>Kelola Kriteria</span>
+                    <a href="{{ route('varietas.index') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-xs d-flex flex-column align-items-center gap-1 rounded-4">
+                        <i class="bi bi-flower1 fs-3"></i>
+                        <span>Varietas Padi</span>
                     </a>
                 </div>
 
                 <div class="col-md-3">
-                    <a href="{{ route('alternatif.index') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-sm d-flex flex-column align-items-center gap-2">
-                        <i class="bi bi-shield-fill-check fs-3"></i>
-                        <span>Kelola Alternatif</span>
+                    <a href="{{ route('opt.index') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-xs d-flex flex-column align-items-center gap-1 rounded-4">
+                        <i class="bi bi-bug-fill fs-3"></i>
+                        <span>Hama & Penyakit (OPT)</span>
                     </a>
                 </div>
 
                 <div class="col-md-3">
-                    <a href="{{ route('ahp.admin') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-sm d-flex flex-column align-items-center gap-2">
-                        <i class="bi bi-diagram-3 fs-3"></i>
-                        <span>Pairwise AHP</span>
+                    <a href="{{ route('varietas-opt.index') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-xs d-flex flex-column align-items-center gap-1 rounded-4">
+                        <i class="bi bi-diagram-3-fill fs-3"></i>
+                        <span>Relasi Varietas - OPT</span>
                     </a>
                 </div>
 
                 <div class="col-md-3">
-                    <a href="{{ route('nilai-alternatif.index') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-sm d-flex flex-column align-items-center gap-2">
-                        <i class="bi bi-grid-3x3-gap fs-3"></i>
-                        <span>Input Nilai Matriks</span>
+                    <a href="{{ route('bahan-aktif.index') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-xs d-flex flex-column align-items-center gap-1 rounded-4">
+                        <i class="bi bi-capsule fs-3"></i>
+                        <span>Bahan Aktif</span>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="{{ route('alternatif.index') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-xs d-flex flex-column align-items-center gap-1 rounded-4">
+                        <i class="bi bi-box-seam-fill fs-3"></i>
+                        <span>Pestisida (Alternatif)</span>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="{{ route('pestisida-opt.index') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-xs d-flex flex-column align-items-center gap-1 rounded-4">
+                        <i class="bi bi-link-45deg fs-3"></i>
+                        <span>Relasi Pestisida - OPT</span>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="{{ route('ahp.admin') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-xs d-flex flex-column align-items-center gap-1 rounded-4">
+                        <i class="bi bi-sliders2-vertical fs-3"></i>
+                        <span>Perbandingan AHP Pakar</span>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="{{ route('rekomendasi.objektif.admin') }}" class="btn btn-outline-success w-100 py-3 fw-bold shadow-xs d-flex flex-column align-items-center gap-1 rounded-4">
+                        <i class="bi bi-calculator-fill fs-3"></i>
+                        <span>Perhitungan TOPSIS</span>
                     </a>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- Informasi Sistem --}}
-    <div class="card border-0 shadow-sm mt-4 mb-4">
-        <div class="card-header bg-dark text-white py-3">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle-fill me-2"></i>Ringkasan Operasional SPK</h6>
+    {{-- Ringkasan Alur --}}
+    <div class="card border-0 shadow-sm mt-4 mb-4" style="border-radius: 16px;">
+        <div class="card-header bg-dark text-white py-3 px-4" style="border-radius: 16px 16px 0 0;">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle-fill me-2"></i>Struktur Alur Keputusan SPK Presisi</h6>
         </div>
         <div class="card-body p-4">
-            <p>
-                Sistem Pendukung Keputusan (SPK) Rekomendasi Pemilihan Pestisida pada Tanaman Padi ini berjalan secara hibrida menggunakan dua metode ilmiah:
+            <p class="text-muted">
+                Sistem rekomendasi pestisida ini mengintegrasikan rantai keputusan dari level agronomi lapangan hingga kalkulasi matriks kuantitatif:
             </p>
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <div class="p-3 border rounded bg-light">
-                        <h6 class="fw-bold text-success"><i class="bi bi-check-circle-fill me-2"></i>AHP (Analytical Hierarchy Process)</h6>
-                        <p class="mb-0 small text-muted">Menentukan nilai bobot kriteria prioritas pakar pertanian dengan menguji Consistency Ratio (CR &lt; 0.1) untuk konsistensi matriks.</p>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="p-3 border rounded bg-light">
-                        <h6 class="fw-bold text-success"><i class="bi bi-check-circle-fill me-2"></i>TOPSIS (Ideal Solution)</h6>
-                        <p class="mb-0 small text-muted">Menghitung ranking alternatif terbaik dengan menyeimbangkan kedekatan terhadap solusi ideal positif dan solusi ideal negatif.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="alert alert-warning border-0 rounded-3 p-3 mt-4 mb-0 text-warning-emphasis">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                <strong>Penting:</strong> Pastikan seluruh nilai alternatif terhadap kriteria telah diinput secara lengkap pada matriks keputusan sebelum melakukan analisis agar perhitungan perankingan TOPSIS berjalan dengan akurat.
+            <div class="p-3 bg-light rounded-4 border font-monospace small text-center text-dark">
+                <strong>VARIETAS PADI</strong> &rarr; <strong>SASARAN OPT</strong> &rarr; <strong>PESTISIDA SESUAI</strong> &rarr; <strong>BAHAN AKTIF</strong> &rarr; <strong>NILAI KRITERIA (6 Kriteria)</strong> &rarr; <strong>BOBOT AHP</strong> &rarr; <strong>TOPSIS</strong> &rarr; <strong>HASIL RANKING</strong>
             </div>
         </div>
     </div>

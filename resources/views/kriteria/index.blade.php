@@ -58,7 +58,7 @@
                                     <a href="{{ route('kriteria.edit', $item->id) }}" class="btn btn-warning btn-sm px-3">
                                         <i class="bi bi-pencil-square me-1"></i>Edit
                                     </a>
-                                    <form action="{{ route('kriteria.destroy', $item->id) }}" method="POST" style="display:inline-block" onsubmit="return confirm('Yakin ingin menghapus kriteria ini?')">
+                                    <form action="{{ route('kriteria.destroy', $item->id) }}" method="POST" style="display:inline-block" class="form-delete" data-title="Hapus Kriteria?" data-confirm="Yakin ingin menghapus kriteria {{ $item->nama_kriteria }}?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-sm px-3">

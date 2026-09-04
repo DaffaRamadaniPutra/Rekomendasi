@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Kriteria;
+use App\Models\VarietasPadi;
+use App\Models\Opt;
 use App\Services\AhpService;
 
 /**
- * Controller untuk mengelola form perbandingan kriteria AHP dari sisi Petani (User).
+ * Controller untuk mengelola kuesioner perbandingan kriteria AHP dari sisi Petani (User).
  */
 class AhpUserController extends Controller
 {
@@ -21,21 +23,30 @@ class AhpUserController extends Controller
     /**
      * Menampilkan form kuesioner perbandingan kriteria AHP untuk petani.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $kriteria = Kriteria::all();
-        $selectedSasaran = session('selected_sasaran');
+        $varietasId = $request->input('varietas_id', session('selected_varietas_id'));
+        $optId = $request->input('opt_id', session('selected_opt_id'));
 
-        // Mencegah petani langsung masuk tanpa memilih sasaran hama terlebih dahulu
-        if (!$selectedSasaran) {
+        // Mencegah petani langsung masuk tanpa memilih varietas & OPT terlebih dahulu
+        if (!$varietasId || !$optId) {
             return redirect()
                 ->route('dashboard')
-                ->with('error', 'Silakan pilih sasaran hama atau penyakit terlebih dahulu.');
+                ->with('error', 'Silakan pilih varietas padi dan sasaran hama/penyakit (OPT) terlebih dahulu.');
         }
+
+        session([
+            'selected_varietas_id' => $varietasId,
+            'selected_opt_id' => $optId
+        ]);
+
+        $selectedVarietas = VarietasPadi::find($varietasId);
+        $selectedOpt = Opt::find($optId);
+        $kriteria = Kriteria::orderBy('kode_kriteria', 'asc')->get();
 
         return view(
             'ahp-user.index',
-            compact('kriteria', 'selectedSasaran')
+            compact('kriteria', 'selectedVarietas', 'selectedOpt')
         );
     }
 
@@ -44,7 +55,7 @@ class AhpUserController extends Controller
      */
     public function hitung(Request $request)
     {
-        $kriteria = Kriteria::all();
+        $kriteria = Kriteria::orderBy('kode_kriteria', 'asc')->get();
         $kriteriaIds = $kriteria->pluck('id')->toArray();
 
         $comparisonsInput = $request->input('nilai', []);
@@ -52,7 +63,7 @@ class AhpUserController extends Controller
         // Hitung AHP (Bobot, CI, CR) menggunakan AhpService
         $result = $this->ahpService->hitung($kriteriaIds, $comparisonsInput);
 
-        // Menyimpan hasil perhitungan sementara ke dalam session (karena petani tidak perlu menyimpan permanen di DB)
+        // Menyimpan hasil perhitungan ke dalam session
         session([
             'bobot_user' => $result['weights'], // format: [kriteria_id => bobot]
             'ahp_user_details' => [
@@ -73,7 +84,6 @@ class AhpUserController extends Controller
             session()->flash('success', 'Bobot preferensi Anda berhasil dihitung secara konsisten.');
         }
 
-        // Lanjut ke perhitungan TOPSIS subjektif
         return redirect()->route('rekomendasi.subjektif');
     }
 }

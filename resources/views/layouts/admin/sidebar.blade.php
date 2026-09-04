@@ -1,132 +1,117 @@
-{{-- Sidebar Utama Panel Navigasi Kiri --}}
-<div class="sidebar text-white py-4 d-flex flex-column h-100 justify-content-between">
+{{-- Sidebar Panel Navigasi Admin --}}
+<div class="sidebar text-white py-4 d-flex flex-column h-100">
 
-    <div>
-        {{-- Branding Area / Judul Atas Sidebar --}}
-        <div class="px-4 pb-4 mb-3 border-bottom border-secondary-subtle d-flex justify-content-between align-items-center" style="border-color: rgba(255,255,255,0.08) !important;">
-            <div>
-                <h5 class="mb-0 fw-extrabold text-white d-flex align-items-center gap-2 style-brand-title" style="font-weight: 800; font-size: 1.15rem; letter-spacing: -0.5px;">
-                    <i class="bi bi-leaf-fill text-success" style="color: #10b981 !important;"></i>
-                    <span>SPK PESTISIDA</span>
-                </h5>
-                <small class="text-white-50 fw-semibold text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">Admin Dashboard</small>
-            </div>
-            {{-- Tombol Close (Hanya Muncul di Mobile/Layar Kecil untuk menutup sidebar) --}}
-            <button type="button" class="btn-close btn-close-white d-md-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Close"></button>
+    {{-- Branding --}}
+    <div class="px-4 pb-3 mb-2 border-bottom d-flex justify-content-between align-items-center" style="border-color: rgba(255,255,255,0.08) !important;">
+        <div>
+            <h5 class="mb-0 fw-extrabold text-white d-flex align-items-center gap-2" style="font-weight: 800; font-size: 1.1rem; letter-spacing: -0.5px;">
+                <i class="bi bi-leaf-fill" style="color: #10b981 !important;"></i>
+                <span>SPK PESTISIDA</span>
+            </h5>
+            <small class="text-white-50 fw-semibold text-uppercase" style="font-size: 0.6rem; letter-spacing: 1px;">Panel Administrator</small>
         </div>
-
-        {{-- Kumpulan Link Navigasi --}}
-        <div class="navigation-links px-2">
-            
-            {{-- Menu Utama: Dashboard --}}
-            <a href="{{ route('dashboardadmin') }}"
-               class="rounded-3 {{ request()->routeIs('dashboardadmin') ? 'active-link' : '' }}">
-                <i class="bi bi-grid-1x2-fill"></i>
-                <span>Dashboard</span>
-            </a>
-
-            {{-- Kategori: Data Master --}}
-            <div class="px-4 py-2 mt-4 text-uppercase text-white-50 fw-bold" style="font-size: 0.65rem; letter-spacing: 1.5px;">
-                Data Master
-            </div>
-
-            {{-- Menu: Data Kriteria SPK --}}
-            <a href="{{ route('kriteria.index') }}"
-               class="rounded-3 {{ request()->routeIs('kriteria.*') ? 'active-link' : '' }}">
-                <i class="bi bi-list-stars"></i>
-                <span>Data Kriteria</span>
-            </a>
-
-            {{-- Menu: Data Alternatif Pestisida --}}
-            <a href="{{ route('alternatif.index') }}"
-               class="rounded-3 {{ request()->routeIs('alternatif.*') ? 'active-link' : '' }}">
-                <i class="bi bi-box-seam-fill"></i>
-                <span>Pestisida (Alternatif)</span>
-            </a>
-
-            {{-- Menu: Penilaian Setiap Alternatif (Matriks X) --}}
-            <a href="{{ route('nilai-alternatif.index') }}"
-               class="rounded-3 {{ request()->routeIs('nilai-alternatif.*') ? 'active-link' : '' }}">
-                <i class="bi bi-ui-checks"></i>
-                <span>Nilai Alternatif</span>
-            </a>
-
-            {{-- Kategori: Perhitungan Metode --}}
-            <div class="px-4 py-2 mt-4 text-uppercase text-white-50 fw-bold" style="font-size: 0.65rem; letter-spacing: 1.5px;">
-                Perhitungan
-            </div>
-
-            {{-- Menu: Input Perbandingan AHP (Saaty) --}}
-            <a href="{{ route('ahp.admin') }}"
-               class="rounded-3 {{ request()->routeIs('ahp.admin*') ? 'active-link' : '' }}">
-                <i class="bi bi-sliders2-vertical"></i>
-                <span>Perbandingan AHP</span>
-            </a>
-
-            {{-- Menu: Halaman Analisis Rekomendasi Objektif --}}
-            <a href="{{ route('rekomendasi.objektif.admin') }}"
-               class="rounded-3 {{ request()->routeIs('rekomendasi.objektif.admin') ? 'active-link' : '' }}">
-                <i class="bi bi-check-circle-fill"></i>
-                <span>Rekomendasi Objektif</span>
-            </a>
-
-            {{-- Menu: Langkah Detail Bobot AHP --}}
-            <a href="{{ route('perhitungan.ahp') }}"
-               class="rounded-3 {{ request()->routeIs('perhitungan.ahp') ? 'active-link' : '' }}">
-                <i class="bi bi-calculator-fill"></i>
-                <span>Bobot AHP</span>
-            </a>
-
-            {{-- Menu: Langkah Detail Perhitungan TOPSIS --}}
-            <a href="{{ route('perhitungan.topsis') }}"
-               class="rounded-3 {{ request()->routeIs('perhitungan.topsis') ? 'active-link' : '' }}">
-                <i class="bi bi-bar-chart-steps"></i>
-                <span>Perhitungan TOPSIS</span>
-            </a>
-
-            {{-- Kategori: Laporan & Hak Akses --}}
-            <div class="px-4 py-2 mt-4 text-uppercase text-white-50 fw-bold" style="font-size: 0.65rem; letter-spacing: 1.5px;">
-                Laporan & User
-            </div>
-
-            {{-- Menu: Laporan SPK & PDF --}}
-            <a href="{{ route('laporan.rekomendasi') }}"
-               class="rounded-3 {{ request()->routeIs('laporan.*') ? 'active-link' : '' }}">
-                <i class="bi bi-file-earmark-bar-graph-fill"></i>
-                <span>Laporan SPK</span>
-            </a>
-
-            {{-- Menu: Manajemen User Admin/Pakar --}}
-            <a href="{{ route('user.index') }}"
-               class="rounded-3 {{ request()->routeIs('user.*') ? 'active-link' : '' }}">
-                <i class="bi bi-people-fill"></i>
-                <span>Data User</span>
-            </a>
-        </div>
+        <button type="button" class="btn-close btn-close-white d-md-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Close"></button>
     </div>
 
-    {{-- Link Bagian Bawah Sidebar --}}
-    <div class="px-2 mt-4">
-        <div class="px-3 mb-3">
-            <hr class="border-secondary-subtle" style="border-color: rgba(255,255,255,0.08) !important;">
-        </div>
+    {{-- Menu Navigasi --}}
+    <div class="navigation-links px-2 flex-grow-1" style="overflow-y: auto;">
 
-        {{-- Menu Pintasan Kembali ke Website Publik --}}
-        <a href="{{ route('dashboard') }}" class="rounded-3 text-info d-flex align-items-center gap-2 px-4 py-2" style="font-size: 0.9rem; font-weight: 600; text-decoration: none; transition: all 0.2s ease;">
-            <i class="bi bi-globe2"></i>
-            <span>Lihat Website</span>
+        {{-- Dashboard --}}
+        <a href="{{ route('dashboardadmin') }}" class="rounded-3 {{ request()->routeIs('dashboardadmin') ? 'active-link' : '' }}">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Dashboard</span>
         </a>
 
-        {{-- Tombol Logout --}}
-        <div class="px-3 mt-3">
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="btn btn-outline-danger btn-sm w-100 py-2 d-flex align-items-center justify-content-center gap-2 fw-semibold" style="border-radius: 8px;">
-                    <i class="bi bi-box-arrow-right"></i>
-                    <span>Logout</span>
-                </button>
-            </form>
+        {{-- === DATA PERTANIAN === --}}
+        <div class="px-4 py-2 mt-3 text-uppercase text-white-50 fw-bold" style="font-size: 0.6rem; letter-spacing: 1.5px;">
+            Data Pertanian
         </div>
+
+        <a href="{{ route('varietas.index') }}" class="rounded-3 {{ request()->routeIs('varietas.*') ? 'active-link' : '' }}">
+            <i class="bi bi-flower1"></i>
+            <span>Varietas Padi</span>
+        </a>
+
+        <a href="{{ route('opt.index') }}" class="rounded-3 {{ request()->routeIs('opt.*') ? 'active-link' : '' }}">
+            <i class="bi bi-bug-fill"></i>
+            <span>Hama & Penyakit</span>
+        </a>
+
+        <a href="{{ route('varietas-opt.index') }}" class="rounded-3 {{ request()->routeIs('varietas-opt.*') ? 'active-link' : '' }}">
+            <i class="bi bi-diagram-3-fill"></i>
+            <span>Relasi Varietas-OPT</span>
+        </a>
+
+        <a href="{{ route('bahan-aktif.index') }}" class="rounded-3 {{ request()->routeIs('bahan-aktif.*') ? 'active-link' : '' }}">
+            <i class="bi bi-capsule"></i>
+            <span>Bahan Aktif</span>
+        </a>
+
+        {{-- === DATA SPK === --}}
+        <div class="px-4 py-2 mt-3 text-uppercase text-white-50 fw-bold" style="font-size: 0.6rem; letter-spacing: 1.5px;">
+            Data SPK
+        </div>
+
+        <a href="{{ route('kriteria.index') }}" class="rounded-3 {{ request()->routeIs('kriteria.*') ? 'active-link' : '' }}">
+            <i class="bi bi-list-stars"></i>
+            <span>Data Kriteria</span>
+        </a>
+
+        <a href="{{ route('alternatif.index') }}" class="rounded-3 {{ request()->routeIs('alternatif.*') ? 'active-link' : '' }}">
+            <i class="bi bi-box-seam-fill"></i>
+            <span>Data Pestisida</span>
+        </a>
+
+        <a href="{{ route('pestisida-opt.index') }}" class="rounded-3 {{ request()->routeIs('pestisida-opt.*') ? 'active-link' : '' }}">
+            <i class="bi bi-link-45deg"></i>
+            <span>Relasi Pestisida-OPT</span>
+        </a>
+
+        <a href="{{ route('nilai-alternatif.index') }}" class="rounded-3 {{ request()->routeIs('nilai-alternatif.*') ? 'active-link' : '' }}">
+            <i class="bi bi-ui-checks"></i>
+            <span>Nilai Alternatif</span>
+        </a>
+
+        {{-- === PERHITUNGAN === --}}
+        <div class="px-4 py-2 mt-3 text-uppercase text-white-50 fw-bold" style="font-size: 0.6rem; letter-spacing: 1.5px;">
+            Perhitungan
+        </div>
+
+        <a href="{{ route('ahp.admin') }}" class="rounded-3 {{ request()->routeIs('ahp.admin*') ? 'active-link' : '' }}">
+            <i class="bi bi-sliders2-vertical"></i>
+            <span>Perbandingan AHP</span>
+        </a>
+
+        <a href="{{ route('perhitungan.ahp') }}" class="rounded-3 {{ request()->routeIs('perhitungan.ahp') ? 'active-link' : '' }}">
+            <i class="bi bi-calculator-fill"></i>
+            <span>Bobot AHP Pakar</span>
+        </a>
+
+        <a href="{{ route('perhitungan.topsis') }}" class="rounded-3 {{ request()->routeIs('perhitungan.topsis') ? 'active-link' : '' }}">
+            <i class="bi bi-bar-chart-steps"></i>
+            <span>Perhitungan TOPSIS</span>
+        </a>
+
+        <a href="{{ route('rekomendasi.objektif.admin') }}" class="rounded-3 {{ request()->routeIs('rekomendasi.objektif.admin') ? 'active-link' : '' }}">
+            <i class="bi bi-trophy-fill"></i>
+            <span>Hasil Rekomendasi</span>
+        </a>
+
+        {{-- === LAPORAN & USER === --}}
+        <div class="px-4 py-2 mt-3 text-uppercase text-white-50 fw-bold" style="font-size: 0.6rem; letter-spacing: 1.5px;">
+            Lainnya
+        </div>
+
+        <a href="{{ route('laporan.rekomendasi') }}" class="rounded-3 {{ request()->routeIs('laporan.*') ? 'active-link' : '' }}">
+            <i class="bi bi-file-earmark-pdf-fill"></i>
+            <span>Laporan & PDF</span>
+        </a>
+
+        <a href="{{ route('user.index') }}" class="rounded-3 {{ request()->routeIs('user.*') ? 'active-link' : '' }}">
+            <i class="bi bi-people-fill"></i>
+            <span>Data User</span>
+        </a>
+
     </div>
 
 </div>

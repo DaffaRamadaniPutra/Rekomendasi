@@ -13,8 +13,8 @@ return new class extends Migration
             $table->string('kode_alternatif')->unique();
             $table->string('nama_pestisida');
             $table->string('jenis_pestisida'); // e.g. Insektisida, Fungisida, Herbisida
-            $table->string('bahan_aktif');
-            $table->string('sasaran_hama_penyakit'); // Comma-separated or simple text, e.g. "Penggerek Batang, Wereng"
+            $table->text('bahan_aktif');
+            $table->text('sasaran_hama_penyakit'); // Comma-separated or simple text, e.g. "Penggerek Batang, Wereng"
             $table->string('produsen');
             $table->string('dosis');
             $table->string('satuan'); // e.g. ml/l, g/l, kg/ha

@@ -26,52 +26,85 @@
     @endif
 
     <div class="card border-0 shadow-sm">
-        <div class="card-header bg-success text-white py-3">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-shield-fill-check me-2"></i>Daftar Pestisida Padi</h6>
+        <div class="card-header bg-success text-white py-3 px-4">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-box-seam-fill me-2"></i>Daftar Pestisida Padi ({{ $alternatif->count() }})</h6>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0">
                     <thead class="table-light text-center">
                         <tr>
-                            <th width="5%">No</th>
-                            <th width="8%">Kode</th>
-                            <th width="15%">Nama Pestisida</th>
-                            <th width="12%">Jenis</th>
-                            <th>Bahan Aktif</th>
-                            <th width="20%">Sasaran Hama/Penyakit</th>
+                            <th width="4%">No</th>
+                            <th width="6%">Kode</th>
+                            <th width="14%" class="text-start">Nama Pestisida</th>
+                            <th width="8%">Jenis</th>
+                            <th class="text-start">Bahan Aktif</th>
+                            <th width="18%" class="text-start">Sasaran Hama/Penyakit</th>
                             <th>Produsen</th>
-                            <th width="15%">Aksi</th>
+                            <th>Dosis</th>
+                            <th width="12%">Harga & Kemasan</th>
+                            <th width="8%">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($alternatif as $item)
                             <tr>
                                 <td class="text-center fw-bold text-muted">{{ $loop->iteration }}</td>
-                                <td class="text-center fw-bold">{{ $item->kode_alternatif }}</td>
-                                <td><strong>{{ $item->nama_pestisida }}</strong></td>
+                                <td class="text-center fw-bold">
+                                    <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">
+                                        {{ $item->kode_alternatif }}
+                                    </span>
+                                </td>
+                                <td class="text-start">
+                                    <strong class="text-dark">{{ $item->nama_pestisida }}</strong>
+                                </td>
                                 <td class="text-center">
-                                    <span class="badge bg-secondary-subtle text-dark">{{ $item->jenis_pestisida }}</span>
+                                    <span class="badge bg-light text-dark border">{{ $item->jenis_pestisida }}</span>
                                 </td>
-                                <td><small>{{ $item->bahan_aktif }}</small></td>
-                                <td>
-                                    @php
-                                        $sasarans = explode(',', $item->sasaran_hama_penyakit);
-                                    @endphp
-                                    @foreach($sasarans as $s)
-                                        <span class="badge bg-success-subtle text-success me-1 mb-1">{{ trim($s) }}</span>
-                                    @endforeach
+                                <td class="text-start small">
+                                    {{ $item->bahan_aktif }}
                                 </td>
-                                <td>{{ $item->produsen }}</td>
+                                <td class="text-start">
+                                    @if($item->opts && $item->opts->isNotEmpty())
+                                        @foreach($item->opts as $optItem)
+                                            <span class="badge {{ $optItem->jenis_opt == 'Hama' ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-dark' }} me-1 mb-1" style="font-size: 0.7rem;">
+                                                {{ $optItem->nama_opt }}
+                                            </span>
+                                        @endforeach
+                                    @else
+                                        @php
+                                            $sasarans = explode(',', $item->sasaran_hama_penyakit);
+                                        @endphp
+                                        @foreach($sasarans as $s)
+                                            <span class="badge bg-success-subtle text-success me-1 mb-1" style="font-size: 0.7rem;">{{ trim($s) }}</span>
+                                        @endforeach
+                                    @endif
+                                </td>
+                                <td class="text-center small">{{ $item->produsen }}</td>
+                                <td class="text-center small">{{ $item->dosis }} {{ $item->satuan }}</td>
+                                <td class="text-center">
+                                    @if($item->harga)
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold">
+                                            Rp{{ number_format($item->harga, 0, ',', '.') }}
+                                        </span>
+                                        @if($item->ukuran_kemasan && $item->satuan_kemasan)
+                                            <small class="d-block text-muted" style="font-size: 0.75rem;">
+                                                {{ $item->ukuran_kemasan }} {{ $item->satuan_kemasan }}
+                                            </small>
+                                        @endif
+                                    @else
+                                        <span class="badge bg-light text-muted border">Belum diisi</span>
+                                    @endif
+                                </td>
                                 <td class="text-center">
                                     <div class="d-flex gap-1 justify-content-center">
-                                        <a href="{{ route('alternatif.edit', $item->id) }}" class="btn btn-warning btn-sm">
+                                        <a href="{{ route('alternatif.edit', $item->id) }}" class="btn btn-warning btn-sm" title="Edit">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
-                                        <form action="{{ route('alternatif.destroy', $item->id) }}" method="POST" style="display:inline-block" onsubmit="return confirm('Yakin ingin menghapus pestisida ini?')">
+                                        <form action="{{ route('alternatif.destroy', $item->id) }}" method="POST" style="display:inline-block" class="form-delete" data-title="Hapus Pestisida?" data-confirm="Yakin ingin menghapus pestisida {{ $item->nama_pestisida }}?">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm">
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Hapus">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -80,7 +113,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center text-muted py-4">Data alternatif pestisida belum tersedia.</td>
+                                <td colspan="10" class="text-center text-muted py-4">Data alternatif pestisida belum tersedia.</td>
                             </tr>
                         @endforelse
                     </tbody>

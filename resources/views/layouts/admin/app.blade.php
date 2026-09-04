@@ -157,9 +157,120 @@
                 min-height: auto;
                 height: 100%;
                 width: 280px;
-            }
+        /* SweetAlert2 Custom Theme (Emerald Agriculture Theme) */
+        .swal2-popup {
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            border-radius: 20px !important;
+            padding: 24px !important;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.12), 0 10px 15px -5px rgba(0, 0, 0, 0.04) !important;
+            border: 1px solid rgba(226, 232, 240, 0.8) !important;
+        }
+
+        .swal2-title {
+            font-size: 1.25rem !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            letter-spacing: -0.3px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .swal2-html-container {
+            font-size: 0.93rem !important;
+            color: #475569 !important;
+            line-height: 1.6 !important;
+        }
+
+        .swal2-icon {
+            border-width: 3px !important;
+            margin-top: 10px !important;
+            margin-bottom: 15px !important;
+            transform: scale(0.9);
+        }
+
+        .swal2-icon.swal2-success {
+            border-color: #10b981 !important;
+            color: #10b981 !important;
+        }
+
+        .swal2-icon.swal2-success .swal2-success-ring {
+            border-color: rgba(16, 185, 129, 0.3) !important;
+        }
+
+        .swal2-icon.swal2-success [class^='swal2-success-line'] {
+            background-color: #10b981 !important;
+        }
+
+        .swal2-icon.swal2-warning {
+            border-color: #f59e0b !important;
+            color: #f59e0b !important;
+        }
+
+        .swal2-icon.swal2-error {
+            border-color: #ef4444 !important;
+            color: #ef4444 !important;
+        }
+
+        .swal2-icon.swal2-info {
+            border-color: #0ea5e9 !important;
+            color: #0ea5e9 !important;
+        }
+
+        .swal2-actions {
+            gap: 12px !important;
+            margin-top: 24px !important;
+        }
+
+        .swal2-actions button {
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+            font-size: 0.92rem !important;
+            padding: 10px 22px !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .swal2-styled.swal2-confirm {
+            background-color: #10b981 !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important;
+        }
+
+        .swal2-styled.swal2-confirm:hover {
+            background-color: #059669 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35) !important;
+        }
+
+        .swal2-styled.swal2-cancel {
+            background-color: #f1f5f9 !important;
+            color: #475569 !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+
+        .swal2-styled.swal2-cancel:hover {
+            background-color: #e2e8f0 !important;
+            color: #1e293b !important;
+        }
+
+        /* Toast Notification */
+        .swal2-toast {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
+            border-radius: 14px !important;
+            padding: 12px 18px !important;
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+
+        .swal2-toast .swal2-title {
+            font-size: 0.95rem !important;
+            font-weight: 600 !important;
+        }
+
+        .swal2-timer-progress-bar {
+            background: #10b981 !important;
         }
     </style>
+
+    {{-- SweetAlert2 CSS CDN --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 
     {{-- Penampung File CSS Tambahan dari Child View --}}
     @stack('styles')
@@ -192,6 +303,120 @@
 
 {{-- Javascript Bootstrap 5 bundle --}}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{{-- SweetAlert2 JS CDN --}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+{{-- Inisialisasi SweetAlert2 Helper & Listener Flash Session --}}
+<script>
+    // Mixin Toast Kustom
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3500,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer);
+            toast.addEventListener('mouseleave', Swal.resumeTimer);
+        }
+    });
+    window.Toast = Toast;
+
+    // Helper Dialog Konfirmasi Hapus
+    window.confirmDelete = function(formOrEvent, customTitle = 'Apakah Anda yakin?', customText = 'Data yang dihapus tidak dapat dikembalikan!') {
+        let form;
+        if (formOrEvent instanceof Event) {
+            formOrEvent.preventDefault();
+            form = formOrEvent.target.closest('form');
+        } else {
+            form = formOrEvent;
+        }
+
+        Swal.fire({
+            title: customTitle,
+            text: customText,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: '<i class="bi bi-trash3-fill me-1"></i> Ya, Hapus',
+            cancelButtonText: 'Batal',
+            reverseButtons: true,
+            customClass: {
+                confirmButton: 'btn btn-danger px-4 py-2 fw-semibold shadow-sm',
+                cancelButton: 'btn btn-light px-4 py-2 fw-semibold border'
+            },
+            buttonsStyling: false
+        }).then((result) => {
+            if (result.isConfirmed && form) {
+                form.submit();
+            }
+        });
+        return false;
+    };
+
+    // Otomatis tangani form dengan class 'form-delete' atau atribut 'data-confirm'
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('form[data-confirm], form.form-delete').forEach(function(form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const title = form.getAttribute('data-title') || 'Konfirmasi Hapus';
+                const text = form.getAttribute('data-confirm') || 'Apakah Anda yakin ingin menghapus data ini?';
+                window.confirmDelete(form, title, text);
+            });
+        });
+    });
+</script>
+
+{{-- Flash Alerts via SweetAlert2 --}}
+@if(session('success'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            Toast.fire({
+                icon: 'success',
+                title: '{{ session('success') }}'
+            });
+        });
+    </script>
+@endif
+
+@if(session('error'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Terjadi Kesalahan',
+                text: '{{ session('error') }}',
+                confirmButtonText: 'Tutup',
+                customClass: {
+                    confirmButton: 'btn btn-danger px-4 py-2'
+                },
+                buttonsStyling: false
+            });
+        });
+    </script>
+@endif
+
+@if(session('warning'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            Toast.fire({
+                icon: 'warning',
+                title: '{{ session('warning') }}'
+            });
+        });
+    </script>
+@endif
+
+@if(session('info'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            Toast.fire({
+                icon: 'info',
+                title: '{{ session('info') }}'
+            });
+        });
+    </script>
+@endif
 
 {{-- Penampung File JS Tambahan dari Child View --}}
 @stack('scripts')
